@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "surfdesc"
+version = "0.1.0"
+description = "Deterministic, interpretable descriptors of surface topography images (AFM and similar): height statistics, Abbott-Firestone parameters, spectral and fractal features."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Mikhail Petrov" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Image Processing",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "pytest-cov>=4"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5"]
+
+[project.urls]
+Homepage = "https://github.com/mpetro03/surfdesc"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/surfdesc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "NPY", "B"]
