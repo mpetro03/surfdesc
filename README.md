@@ -6,6 +6,10 @@ Deterministic, interpretable descriptors of surface topography images: AFM heigh
 profilometry, or any 2-D field where the value is a height. Each descriptor has a
 physical meaning, so models built on them can be inspected, not just scored.
 
+**Live API:** https://surfdesc.blackhill-d00e2a0c.eastus.azurecontainerapps.io/docs
+(scales to zero, so the first request may take ~15 s)
+
+
 | Group | Descriptors |
 |---|---|
 | Height (ISO 25178-style) | `Sa`, `Sq`, `Ssk`, `Sku`, `Sp`, `Sv`, `Sz` |
