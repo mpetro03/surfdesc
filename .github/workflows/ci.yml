@@ -37,9 +37,48 @@ jobs:
       - run: pip install -e ".[test]"
       - run: pytest --cov=surfdesc --cov-report=term-missing
 
+  service:
+    # The API runs in one pinned environment, so one Python version is enough here;
+    # the library matrix above runs without FastAPI installed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test,service]"
+      - run: pytest tests/test_service.py -v
+
+  docker:
+    # Build the real image and call the running container, as a user would.
+    runs-on: ubuntu-latest
+    needs: [service]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t surfdesc .
+      - name: Start the container
+        run: docker run -d --name api -p 8000:8000 surfdesc
+      - name: Wait for /health
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/health && exit 0
+            sleep 1
+          done
+          docker logs api
+          exit 1
+      - name: Upload a surface and check the response
+        run: |
+          # stdlib only: the runner's system Python has no numpy
+          python3 -c "import random; random.seed(0); open('s.txt','w').write(chr(10).join(' '.join(str(random.gauss(0,1)) for _ in range(64)) for _ in range(64)))"
+          curl -fsS -F file=@s.txt "http://127.0.0.1:8000/descriptors?pixel_size=0.5" > out.json
+          python3 -c "import json; d = json.load(open('out.json'))['descriptors']; assert d['Sa'] > 0, d; print('Sa =', d['Sa'])"
+      - name: Container logs
+        if: always()
+        run: docker logs api
+
   build:
     runs-on: ubuntu-latest
-    needs: [lint, test]
+    needs: [lint, test, service, docker]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,3 +94,49 @@ jobs:
         with:
           name: dist
           path: dist/
+
+  publish:
+    # Push the tested image to GitHub's container registry, only for pushes to main.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: [build, docker]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        run: |
+          IMAGE=ghcr.io/${{ github.repository }}
+          docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:latest .
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+
+  deploy:
+    # Switched on by the repository variable AZURE_DEPLOY=true, set once Azure exists.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    needs: [publish]
+    steps:
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Point the container app at the new image
+        run: |
+          az extension add --name containerapp --upgrade --only-show-errors
+          az containerapp update \
+            --name surfdesc --resource-group surfdesc-rg \
+            --image ghcr.io/${{ github.repository }}:${{ github.sha }}
+      - name: Check the live service
+        run: |
+          URL=https://$(az containerapp show -n surfdesc -g surfdesc-rg --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 20); do
+            curl -fsS $URL/health && echo && echo "Live at $URL/docs" && exit 0
+            sleep 6
+          done
+          exit 1
