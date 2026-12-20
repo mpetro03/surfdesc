@@ -11,10 +11,10 @@ from __future__ import annotations
 import io
 import math
 from typing import Annotated
-from fastapi.responses import RedirectResponse
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import RedirectResponse
 
 import surfdesc
 
@@ -33,6 +33,7 @@ app = FastAPI(
 def health() -> dict[str, str]:
     """Liveness check for the hosting platform; does no real work."""
     return {"status": "ok", "version": surfdesc.__version__}
+
 
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:

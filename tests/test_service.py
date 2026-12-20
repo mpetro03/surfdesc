@@ -124,6 +124,7 @@ def test_openapi_schema_lists_endpoints():
     paths = client.get("/openapi.json").json()["paths"]
     assert "/health" in paths and "/descriptors" in paths
 
+
 def test_root_redirects_to_docs():
     r = client.get("/", follow_redirects=False)
     assert r.status_code == 307
