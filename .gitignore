@@ -5,3 +5,6 @@ build/
 .pytest_cache/
 .coverage
 .ruff_cache/
+# pixi environments
+.pixi/*
+!.pixi/config.toml
