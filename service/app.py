@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import math
 from typing import Annotated
+from fastapi.responses import RedirectResponse
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
@@ -32,6 +33,11 @@ app = FastAPI(
 def health() -> dict[str, str]:
     """Liveness check for the hosting platform; does no real work."""
     return {"status": "ok", "version": surfdesc.__version__}
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Send visitors of the bare URL to the interactive API page."""
+    return RedirectResponse(url="/docs")
 
 
 def _load_height_map(filename: str, data: bytes) -> np.ndarray:
