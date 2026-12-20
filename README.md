@@ -37,6 +37,33 @@ for the underlying curves.
 Input is validated: non-2-D arrays, images smaller than 4×4 and any NaN or infinite value
 raise `ValueError`, so gaps in an AFM export are never silently averaged in.
 
+## HTTP service
+
+`service/app.py` wraps `extract_all` in a small FastAPI app, kept outside the
+library so `pip install surfdesc` stays numpy + scipy only.
+
+```bash
+pip install -e ".[service]"
+uvicorn service.app:app --reload        # interactive docs at http://127.0.0.1:8000/docs
+```
+
+```bash
+curl http://127.0.0.1:8000/health
+curl -F file=@surface.npy "http://127.0.0.1:8000/descriptors?pixel_size=0.5&level=true"
+```
+
+- **Input:** a height map as `.npy` (loaded with `allow_pickle=False`) or a text grid
+  (`.txt`, `.csv`, `.tsv`, `.asc`). Uploads are capped at 20 MB and 4096 px per side.
+- **Output:** JSON with the shape, settings, package version and every descriptor.
+  Descriptors that are undefined for the input (e.g. skewness of a flat surface) are
+  `null`, since JSON has no NaN.
+- **Errors:** unreadable files and inputs the library rejects (NaN, not 2-D, too small)
+  return 422 with the reason; oversized uploads return 413.
+- **Tests:** `tests/test_service.py` checks that the API returns exactly what the library
+  computes, plus every error path. CI runs it in a separate job on one Python version,
+  because the service runs in one pinned environment; the library matrix runs without
+  FastAPI installed, which also proves the library doesn't depend on it.
+
 ## How it is tested
 
 The tests check results against known answers, not just that the code runs:
