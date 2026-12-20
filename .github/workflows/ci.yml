@@ -46,8 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[test,service]"
-      - run: pytest tests/test_service.py -v
+      - run: pip install -e ".[test,service,mcp]"
+      - run: pytest tests/test_service.py tests/test_mcp_server.py -v
 
   docker:
     # Build the real image and call the running container, as a user would.
@@ -140,3 +140,4 @@ jobs:
             sleep 6
           done
           exit 1
+

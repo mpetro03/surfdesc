@@ -1,0 +1,19 @@
+# Keep the build context small and free of local environments and secrets.
+.git
+.github
+.pixi
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+dist
+build
+*.egg-info
+tests
+pixi.toml
+pixi.lock
+.env
+*.npy
+mcp_server

@@ -50,7 +50,10 @@ uvicorn service.app:app --reload        # interactive docs at http://127.0.0.1:8
 ```bash
 curl http://127.0.0.1:8000/health
 curl -F file=@surface.npy "http://127.0.0.1:8000/descriptors?pixel_size=0.5&level=true"
+
 ```
+
+An [MCP server](mcp_server/README.md) exposes the deployed API as a tool for LLM agents.
 
 - **Input:** a height map as `.npy` (loaded with `allow_pickle=False`) or a text grid
   (`.txt`, `.csv`, `.tsv`, `.asc`). Uploads are capped at 20 MB and 4096 px per side.
