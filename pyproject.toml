@@ -21,7 +21,8 @@ classifiers = [
 [project.optional-dependencies]
 test = ["pytest>=7", "pytest-cov>=4"]
 service = ["fastapi>=0.110", "python-multipart>=0.0.9", "uvicorn[standard]>=0.29", "httpx>=0.27"]
-dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5", "surfdesc[service]"]
+mcp = ["mcp>=2,<3", "httpx>=0.27"]
+dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5", "surfdesc[service,mcp]"]
 
 [project.urls]
 Homepage = "https://github.com/mpetro03/surfdesc"
@@ -41,5 +42,4 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "NPY", "B"]
 
-mcp = ["mcp>=2,<3", "httpx>=0.27"]
-dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.5", "surfdesc[service,mcp]"]
+
