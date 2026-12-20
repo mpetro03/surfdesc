@@ -64,6 +64,18 @@ curl -F file=@surface.npy "http://127.0.0.1:8000/descriptors?pixel_size=0.5&leve
   because the service runs in one pinned environment; the library matrix runs without
   FastAPI installed, which also proves the library doesn't depend on it.
 
+### Run it in Docker
+
+```bash
+docker build -t surfdesc .
+docker run --rm -p 8000:8000 surfdesc      # then open http://127.0.0.1:8000/docs
+```
+
+The image installs only the package and the service (no tests or dev tools), runs as a
+non-root user, listens on `$PORT` (default 8000) as cloud platforms expect, and has a
+health check on `/health`. CI builds the image on every push, starts the container, and
+uploads a surface to it.
+
 ## How it is tested
 
 The tests check results against known answers, not just that the code runs:
